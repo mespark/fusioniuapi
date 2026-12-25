@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3ef0b8"/>
+      <stop offset="0.55" stop-color="#2dd4c4"/>
+      <stop offset="1" stop-color="#8b7cff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.1" r="0.9">
+      <stop offset="0" stop-color="#3ef0b8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#3ef0b8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0a100f"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(90,84) scale(1.7)">
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="#0d1514"/>
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="url(#g)" stroke-opacity="0.6" stroke-width="2"/>
+    <path d="M24 18a13 13 0 1 0 0 28" fill="none" stroke="url(#g)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M40 18a13 13 0 1 1 0 28" fill="none" stroke="url(#g)" stroke-width="5.5" stroke-linecap="round" opacity="0.75"/>
+    <path d="M25.5 32.5l4.6 4.6L39 28" fill="none" stroke="#eafff6" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="215" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#f2f7f5">fusioniuApi</text>
+  <text x="90" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="700" fill="#f2f7f5">UPI payments that</text>
+  <text x="90" y="422" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="700" fill="url(#g)">verify themselves.</text>
+  <text x="90" y="492" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#a7b8b2">No payment gateway. No UTR. No screenshot. Free API key.</text>
+  <text x="90" y="566" font-family="Consolas, monospace" font-size="26" fill="#3ef0b8">fusioniuapi.mespark.in</text>
+</svg>

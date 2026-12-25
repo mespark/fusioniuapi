@@ -1,18 +1,29 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { Logo } from "@/components/Logo";
+import { Reveal } from "@/components/Reveal";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { requestSignupOtp, verifyOtpAndCreateAccount } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, KeyRound, Lock, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, KeyRound, Lock, Loader2, CheckCircle2, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/register")({
-  head: () => ({ meta: [{ title: "Create your fusioniuApi account" }] }),
+  head: () => ({
+    meta: [
+      { title: "Create your free account — fusioniuApi" },
+      { name: "description", content: "Create a free fusioniuApi account, generate an API key, and start verifying UPI payments automatically." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: Register,
 });
 
 type Step = "email" | "otp" | "password";
+const ORDER: Step[] = ["email", "otp", "password"];
+const inputCls =
+  "w-full px-4 rounded-xl bg-input border border-border focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none min-h-[52px] transition";
 
 function Register() {
   const router = useRouter();
@@ -64,41 +75,43 @@ function Register() {
 
   return (
     <SiteLayout>
-      <section className="px-5 py-16 min-h-[80vh] flex items-center">
-        <div className="max-w-md mx-auto w-full">
+      <section className="relative overflow-hidden px-4 sm:px-6 py-16 min-h-[78vh] flex items-center">
+        <div className="aurora" aria-hidden="true" />
+        <Reveal className="relative max-w-md mx-auto w-full">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold">Create your <span className="text-primary glow-text">account</span></h1>
-            <p className="mt-2 text-muted-foreground text-sm">Start verifying payments in minutes.</p>
+            <Logo size={60} className="mx-auto mb-5" />
+            <h1 className="text-4xl font-bold">Create your <span className="gradient-text">account</span></h1>
+            <p className="mt-2.5 text-muted-foreground text-sm">Free API key. Start verifying payments in minutes.</p>
           </div>
 
-          {/* Progress */}
-          <div className="flex items-center justify-center gap-2 mb-8">
-            {(["email", "otp", "password"] as Step[]).map((s, i) => {
-              const order = ["email", "otp", "password"] as Step[];
-              const active = order.indexOf(step) >= i;
+          <div className="flex items-center justify-center gap-2 mb-8" aria-label={`Step ${ORDER.indexOf(step) + 1} of 3`}>
+            {ORDER.map((s, i) => {
+              const active = ORDER.indexOf(step) >= i;
               return (
                 <div key={s} className="flex items-center gap-2">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold transition ${active ? "btn-3d" : "bg-muted text-muted-foreground"}`}>
-                    {order.indexOf(step) > i ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold transition ${active ? "btn-3d !min-h-0" : "bg-muted text-muted-foreground"}`}>
+                    {ORDER.indexOf(step) > i ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
                   </div>
-                  {i < 2 && <div className={`w-12 h-0.5 ${active ? "bg-primary" : "bg-border"}`} />}
+                  {i < 2 && <div className={`w-12 h-0.5 rounded ${active ? "bg-primary" : "bg-border"}`} />}
                 </div>
               );
             })}
           </div>
 
-          <div className="card-3d rounded-2xl p-7">
+          <div className="card-3d spotlight rounded-3xl p-6 sm:p-8">
             {step === "email" && (
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium flex items-center gap-2 mb-2"><Mail className="w-4 h-4 text-primary" /> Email address</label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none transition" />
-                  <p className="mt-2 text-xs text-muted-foreground">We'll send a 6-digit verification code.</p>
+                  <label htmlFor="reg-email" className="text-sm font-medium flex items-center gap-2 mb-2">
+                    <Mail className="w-4 h-4 text-primary" /> Email address
+                  </label>
+                  <input id="reg-email" type="email" required autoComplete="email" value={email}
+                    onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputCls} />
+                  <p className="mt-2 text-xs text-muted-foreground">We will send a 6-digit verification code.</p>
                 </div>
-                <button type="submit" disabled={loading} className="w-full btn-3d py-3 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send OTP"}
+                <button type="submit" disabled={loading}
+                  className="w-full btn-3d rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-60 min-h-[52px]">
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Send OTP <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </form>
             )}
@@ -106,45 +119,58 @@ function Register() {
             {step === "otp" && (
               <form onSubmit={handleOtpNext} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium flex items-center gap-2 mb-2"><KeyRound className="w-4 h-4 text-primary" /> Verification code</label>
-                  <input inputMode="numeric" pattern="\d{6}" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                    placeholder="123456"
-                    className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-center text-2xl tracking-[0.6em] font-mono" />
-                  <p className="mt-2 text-xs text-muted-foreground">Code sent to <span className="text-primary">{email}</span> · expires in 10 min</p>
+                  <label htmlFor="reg-otp" className="text-sm font-medium flex items-center gap-2 mb-2">
+                    <KeyRound className="w-4 h-4 text-primary" /> Verification code
+                  </label>
+                  <input id="reg-otp" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required maxLength={6}
+                    value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="123456"
+                    className={`${inputCls} text-center text-2xl tracking-[0.5em] font-mono`} />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Code sent to <span className="text-primary">{email}</span> · expires in 10 minutes
+                  </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setStep("email")} className="flex-1 py-3 rounded-xl border border-border hover:bg-primary/10 text-sm">Back</button>
-                  <button type="submit" className="flex-1 btn-3d py-3 rounded-xl font-semibold">Continue</button>
+                  <button type="button" onClick={() => setStep("email")}
+                    className="flex-1 btn-ghost rounded-full text-sm font-medium min-h-[52px]">Back</button>
+                  <button type="submit"
+                    className="flex-1 btn-3d rounded-full font-semibold min-h-[52px]">Continue</button>
                 </div>
-                <button type="button" onClick={handleSendOtp as any} disabled={loading} className="w-full text-xs text-muted-foreground hover:text-primary">Resend code</button>
+                <button type="button" onClick={handleSendOtp as any} disabled={loading}
+                  className="w-full text-xs text-muted-foreground hover:text-primary min-h-[44px]">Resend code</button>
               </form>
             )}
 
             {step === "password" && (
               <form onSubmit={handleCreate} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium flex items-center gap-2 mb-2"><Lock className="w-4 h-4 text-primary" /> Password</label>
-                  <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 8 characters"
-                    className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:border-primary outline-none" />
+                  <label htmlFor="reg-password" className="text-sm font-medium flex items-center gap-2 mb-2">
+                    <Lock className="w-4 h-4 text-primary" /> Password
+                  </label>
+                  <input id="reg-password" type="password" required minLength={8} autoComplete="new-password"
+                    value={password} onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 8 characters" className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-sm font-medium flex items-center gap-2 mb-2"><Lock className="w-4 h-4 text-primary" /> Confirm password</label>
-                  <input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)}
-                    placeholder="Re-enter password"
-                    className="w-full px-4 py-3 rounded-xl bg-input border border-border focus:border-primary outline-none" />
+                  <label htmlFor="reg-confirm" className="text-sm font-medium flex items-center gap-2 mb-2">
+                    <Lock className="w-4 h-4 text-primary" /> Confirm password
+                  </label>
+                  <input id="reg-confirm" type="password" required minLength={8} autoComplete="new-password"
+                    value={confirm} onChange={(e) => setConfirm(e.target.value)}
+                    placeholder="Re-enter password" className={inputCls} />
                 </div>
-                <button type="submit" disabled={loading} className="w-full btn-3d py-3 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create account"}
+                <button type="submit" disabled={loading}
+                  className="w-full btn-3d rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-60 min-h-[52px]">
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Create account <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </form>
             )}
           </div>
 
           <p className="text-center mt-6 text-sm text-muted-foreground">
-            Already have an account? <Link to="/login" className="text-primary font-medium hover:underline">Login</Link>
+            Already have an account?{" "}
+            <Link to="/login" className="text-primary font-medium hover:underline inline-flex items-center min-h-[44px]">Log in</Link>
           </p>
-        </div>
+        </Reveal>
       </section>
     </SiteLayout>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, Loader2, Copy, Check } from "lucide-react";
+import { Play, Loader2, Copy, Check, FlaskConical } from "lucide-react";
 import { toast } from "sonner";
 
 type Endpoint = "genqr" | "check";
@@ -11,28 +11,24 @@ export function ApiPlayground() {
   const [status, setStatus] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // shared
   const [apiKey, setApiKey] = useState("");
-
-  // genqr params
   const [upi, setUpi] = useState("yourname@fam");
   const [amount, setAmount] = useState("10");
   const [name, setName] = useState("My Store");
-
-  // check params
   const [mail, setMail] = useState("");
   const [apppass, setApppass] = useState("");
   const [utr, setUtr] = useState("");
   const [txnid, setTxnid] = useState("");
   const [checkAmount, setCheckAmount] = useState("10");
 
-  const buildUrl = () => {
+  const buildUrl = (mask = false) => {
     const base = typeof window !== "undefined" ? window.location.origin : "";
+    const secret = (v: string) => (mask && v ? "••••••••" : v);
     if (endpoint === "genqr") {
-      const p = new URLSearchParams({ key: apiKey, upi, amount, name });
+      const p = new URLSearchParams({ key: secret(apiKey), upi, amount, name });
       return `${base}/api/public/genqr?${p}`;
     }
-    const p = new URLSearchParams({ key: apiKey, mail, apppass, amount: checkAmount });
+    const p = new URLSearchParams({ key: secret(apiKey), mail, apppass: secret(apppass), amount: checkAmount });
     if (utr) p.set("utr", utr);
     if (txnid) p.set("txnid", txnid);
     return `${base}/api/public/check?${p}`;
@@ -61,7 +57,7 @@ export function ApiPlayground() {
   const copyUrl = async () => {
     await navigator.clipboard.writeText(buildUrl());
     setCopied(true);
-    toast.success("URL copied");
+    toast.success("URL copied — it contains your key, keep it private");
     setTimeout(() => setCopied(false), 1500);
   };
 
@@ -75,19 +71,26 @@ export function ApiPlayground() {
   })();
 
   return (
-    <div className="card-3d rounded-2xl p-6 md:p-8">
-      <div className="flex items-center justify-between gap-4 mb-5">
+    <div className="card-3d rounded-3xl p-5 sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-xl font-bold">Live API Playground</h3>
-          <p className="text-xs text-muted-foreground mt-1">Try the API directly from your browser. Paste your API key from the dashboard.</p>
+          <h3 className="text-xl font-bold flex items-center gap-2">
+            <FlaskConical className="w-5 h-5 text-primary" /> Live API playground
+          </h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Try the legacy endpoints from your browser. Paste your API key —
+            it is only sent to this site&apos;s API.
+          </p>
         </div>
-        <div className="flex bg-input rounded-lg p-1 border border-border">
+        <div className="flex bg-input rounded-full p-1 border border-border" role="tablist" aria-label="Endpoint">
           {(["genqr", "check"] as Endpoint[]).map((e) => (
             <button
               key={e}
+              role="tab"
+              aria-selected={endpoint === e}
               onClick={() => { setEndpoint(e); setResponse(""); setStatus(null); }}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition ${
-                endpoint === e ? "btn-3d" : "text-muted-foreground hover:text-foreground"
+              className={`px-5 rounded-full text-sm font-semibold transition min-h-[40px] ${
+                endpoint === e ? "btn-3d !min-h-[40px]" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               /{e}
@@ -96,60 +99,62 @@ export function ApiPlayground() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-5">
-        {/* Inputs */}
-        <div className="space-y-3">
-          <Field label="API Key" value={apiKey} onChange={setApiKey} placeholder="fk_live_..." type="password" />
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="space-y-3.5">
+          <Field label="API key" value={apiKey} onChange={setApiKey} placeholder="fk_live_..." type="password" />
           {endpoint === "genqr" ? (
             <>
               <Field label="UPI ID" value={upi} onChange={setUpi} placeholder="yourname@fam" />
-              <Field label="Amount (₹)" value={amount} onChange={setAmount} placeholder="10" />
+              <Field label="Amount (₹)" value={amount} onChange={setAmount} placeholder="10" inputMode="decimal" />
               <Field label="Merchant name" value={name} onChange={setName} placeholder="My Store" />
             </>
           ) : (
             <>
-              <Field label="Gmail" value={mail} onChange={setMail} placeholder="you@gmail.com" />
-              <Field label="App Password" value={apppass} onChange={setApppass} placeholder="16 char app password" type="password" />
+              <Field label="Gmail" value={mail} onChange={setMail} placeholder="you@gmail.com" type="email" />
+              <Field label="Gmail App Password" value={apppass} onChange={setApppass} placeholder="16-character app password" type="password" />
               <div className="grid grid-cols-2 gap-3">
-                <Field label="UTR" value={utr} onChange={setUtr} placeholder="301268197755" />
-                <Field label="OR Txn ID" value={txnid} onChange={setTxnid} placeholder="FMPIB..." />
+                <Field label="UTR" value={utr} onChange={setUtr} placeholder="301268197755" inputMode="numeric" />
+                <Field label="or Txn ID" value={txnid} onChange={setTxnid} placeholder="FMPIB..." />
               </div>
-              <Field label="Amount (₹)" value={checkAmount} onChange={setCheckAmount} placeholder="10" />
+              <Field label="Amount (₹)" value={checkAmount} onChange={setCheckAmount} placeholder="10" inputMode="decimal" />
             </>
           )}
 
-          <div className="flex gap-2 pt-2">
-            <button onClick={runRequest} disabled={loading} className="flex-1 btn-3d py-2.5 rounded-lg font-semibold flex items-center justify-center gap-2 disabled:opacity-60 text-sm">
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} Send Request
+          <div className="flex gap-2 pt-1">
+            <button onClick={runRequest} disabled={loading}
+              className="flex-1 btn-3d rounded-full font-semibold flex items-center justify-center gap-2 disabled:opacity-60 min-h-[48px]">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} Send request
             </button>
-            <button onClick={copyUrl} className="px-4 py-2.5 rounded-lg border border-border hover:bg-primary/10 text-sm flex items-center gap-2">
-              {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+            <button onClick={copyUrl} aria-label="Copy request URL"
+              className="btn-ghost px-4 rounded-full inline-flex items-center justify-center min-h-[48px] min-w-[48px]">
+              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
 
-          <div className="text-[10px] font-mono text-muted-foreground p-3 rounded-lg bg-background/50 border border-border break-all">
-            {buildUrl()}
+          <div className="text-[11px] font-mono text-muted-foreground p-3.5 rounded-xl bg-background/60 border border-border break-all leading-relaxed">
+            <span className="text-primary font-semibold">GET</span> {buildUrl(true)}
           </div>
+          <p className="text-[11px] text-muted-foreground">
+            Secrets are masked above. For real integrations, keep your key and
+            App Password on your server — never in browser code.
+          </p>
         </div>
 
-        {/* Response */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Response</span>
+          <div className="flex items-center justify-between min-h-[28px]">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Response</span>
             {status !== null && (
-              <span className={`text-xs font-mono px-2 py-0.5 rounded ${
-                status < 300 ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
-              }`}>
-                {status}
+              <span className={`text-xs font-mono px-2.5 py-1 rounded-full ${status < 300 ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"}`}>
+                HTTP {status}
               </span>
             )}
           </div>
-          <pre className="h-64 p-3 rounded-lg bg-background/70 border border-border text-[11px] font-mono overflow-auto whitespace-pre-wrap">
+          <pre className="code-window h-64 p-4 rounded-2xl text-[11.5px] font-mono overflow-auto whitespace-pre-wrap leading-relaxed">
             {response || <span className="text-muted-foreground">Response will appear here…</span>}
           </pre>
           {parsedQr && (
-            <div className="flex justify-center p-3 rounded-lg bg-white">
-              <img src={parsedQr} alt="QR" className="w-40 h-40" />
+            <div className="flex justify-center p-4 rounded-2xl bg-white">
+              <img src={parsedQr} alt="Generated UPI QR code" className="w-40 h-40" />
             </div>
           )}
         </div>
@@ -158,8 +163,9 @@ export function ApiPlayground() {
   );
 }
 
-function Field({ label, value, onChange, placeholder, type = "text" }: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
+function Field({ label, value, onChange, placeholder, type = "text", inputMode }: {
+  label: string; value: string; onChange: (v: string) => void;
+  placeholder?: string; type?: string; inputMode?: "decimal" | "numeric";
 }) {
   return (
     <div>
@@ -169,7 +175,9 @@ function Field({ label, value, onChange, placeholder, type = "text" }: {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2.5 rounded-lg bg-input border border-border focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none text-sm font-mono"
+        inputMode={inputMode}
+        autoComplete="off"
+        className="w-full px-4 rounded-xl bg-input border border-border focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none text-sm font-mono min-h-[48px] transition"
       />
     </div>
   );

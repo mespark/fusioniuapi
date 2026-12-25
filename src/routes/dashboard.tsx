@@ -1,12 +1,19 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
+import { Reveal, spotlightProps } from "@/components/Reveal";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { QrCode, ShieldCheck, BookOpen, MessageCircle, Mail, Sparkles, Activity, CheckCircle2, XCircle, TrendingUp } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, PieChart, Pie, Cell, Legend } from "recharts";
+import {
+  QrCode, ShieldCheck, BookOpen, MessageCircle, Mail, Activity,
+  CheckCircle2, XCircle, TrendingUp, Zap, KeyRound, ArrowRight,
+} from "lucide-react";
+import {
+  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  PieChart, Pie, Cell, Legend,
+} from "recharts";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard · fusioniuApi" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — fusioniuApi" }, { name: "robots", content: "noindex" }] }),
   component: Dashboard,
 });
 
@@ -44,7 +51,6 @@ function Dashboard() {
   }, [logs]);
 
   const timeline = useMemo(() => {
-    // last 7 days
     const days: { day: string; success: number; failed: number }[] = [];
     const now = new Date();
     for (let i = 6; i >= 0; i--) {
@@ -52,8 +58,7 @@ function Dashboard() {
       d.setDate(d.getDate() - i);
       const key = d.toISOString().slice(0, 10);
       const label = d.toLocaleDateString("en", { weekday: "short" });
-      const day = { day: label, key, success: 0, failed: 0 } as any;
-      days.push(day);
+      days.push({ day: label, key, success: 0, failed: 0 } as any);
     }
     logs.forEach((l) => {
       const key = l.created_at.slice(0, 10);
@@ -74,77 +79,89 @@ function Dashboard() {
   if (!ready) {
     return (
       <SiteLayout>
-        <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground">Loading...</div>
+        <div className="min-h-[60vh] flex items-center justify-center text-muted-foreground">Loading your dashboard…</div>
       </SiteLayout>
     );
   }
 
   return (
     <SiteLayout>
-      <section className="px-5 py-12">
+      <section className="px-4 sm:px-6 py-12">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-primary" /> Account active
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10">
+              <div>
+                <span className="chip mb-4">
+                  <span className="live-dot w-2 h-2 rounded-full bg-primary" /> Account active
+                </span>
+                <h1 className="text-3xl sm:text-4xl font-bold">
+                  Welcome, <span className="gradient-text">{email?.split("@")[0]}</span>
+                </h1>
+                <p className="text-muted-foreground mt-1.5 text-sm">{email}</p>
               </div>
-              <h1 className="text-4xl font-bold">Welcome, <span className="text-primary glow-text">{email?.split("@")[0]}</span></h1>
-              <p className="text-muted-foreground mt-1 text-sm">{email}</p>
+              <div className="flex flex-wrap gap-2.5">
+                <Link to="/keys" className="btn-ghost px-5 rounded-full text-sm font-semibold inline-flex items-center gap-2 min-h-[48px]">
+                  <KeyRound className="w-4 h-4 text-primary" /> API keys
+                </Link>
+                <Link to="/docs" className="btn-3d px-5 rounded-full text-sm font-semibold inline-flex items-center gap-2 min-h-[48px]">
+                  <BookOpen className="w-4 h-4" /> Open docs
+                </Link>
+              </div>
             </div>
-            <Link to="/docs" className="btn-3d px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 self-start">
-              <BookOpen className="w-4 h-4" /> Open Docs
-            </Link>
-          </div>
+          </Reveal>
 
-          {/* STAT TILES */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <StatTile icon={Activity} label="Total Calls" value={stats.total} accent="text-primary" />
-            <StatTile icon={CheckCircle2} label="Successful" value={stats.success} accent="text-success" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-5">
+            <StatTile icon={Activity} label="Total calls" value={stats.total} accent="text-primary" />
+            <StatTile icon={CheckCircle2} label="Successful" value={stats.success} accent="text-primary" />
             <StatTile icon={XCircle} label="Failed" value={stats.failed} accent="text-destructive" />
-            <StatTile icon={TrendingUp} label="Success Rate" value={`${stats.rate}%`} accent="text-primary" />
+            <StatTile icon={TrendingUp} label="Success rate" value={`${stats.rate}%`} accent="text-accent" />
           </div>
 
-          {/* CHARTS */}
-          <div className="grid lg:grid-cols-3 gap-5 mb-6">
-            <div className="lg:col-span-2 card-3d rounded-2xl p-6">
-              <h3 className="font-semibold mb-1">API Activity — Last 7 Days</h3>
-              <p className="text-xs text-muted-foreground mb-4">Successful vs failed requests</p>
+          <div className="grid lg:grid-cols-3 gap-4 mb-5">
+            <div className="lg:col-span-2 card-3d rounded-3xl p-5 sm:p-6">
+              <h3 className="font-bold">API activity — last 7 days</h3>
+              <p className="text-xs text-muted-foreground mb-4 mt-1">Successful vs failed requests</p>
               <ResponsiveContainer width="100%" height={260}>
                 <AreaChart data={timeline} margin={{ left: -20, right: 10, top: 10 }}>
                   <defs>
                     <linearGradient id="gSuccess" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#4a9eff" stopOpacity={0.6} />
-                      <stop offset="100%" stopColor="#4a9eff" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#3ef0b8" stopOpacity={0.55} />
+                      <stop offset="100%" stopColor="#3ef0b8" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gFail" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#ef4444" stopOpacity={0.5} />
-                      <stop offset="100%" stopColor="#ef4444" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#f87171" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="#f87171" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                  <XAxis dataKey="day" stroke="#7e8aae" fontSize={11} />
-                  <YAxis stroke="#7e8aae" fontSize={11} allowDecimals={false} />
-                  <Tooltip contentStyle={{ background: "#0b1226", border: "1px solid #2952ff55", borderRadius: 12, fontSize: 12 }} />
-                  <Area type="monotone" dataKey="success" stroke="#4a9eff" strokeWidth={2} fill="url(#gSuccess)" />
-                  <Area type="monotone" dataKey="failed" stroke="#ef4444" strokeWidth={2} fill="url(#gFail)" />
+                  <XAxis dataKey="day" stroke="#8fa39c" fontSize={11} />
+                  <YAxis stroke="#8fa39c" fontSize={11} allowDecimals={false} />
+                  <Tooltip contentStyle={{ background: "#0d1514", border: "1px solid rgba(62,240,184,0.3)", borderRadius: 12, fontSize: 12 }} />
+                  <Area type="monotone" dataKey="success" stroke="#3ef0b8" strokeWidth={2} fill="url(#gSuccess)" />
+                  <Area type="monotone" dataKey="failed" stroke="#f87171" strokeWidth={2} fill="url(#gFail)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
 
-            <div className="card-3d rounded-2xl p-6">
-              <h3 className="font-semibold mb-1">Endpoint Usage</h3>
-              <p className="text-xs text-muted-foreground mb-4">Distribution by endpoint</p>
+            <div className="card-3d rounded-3xl p-5 sm:p-6">
+              <h3 className="font-bold">Endpoint usage</h3>
+              <p className="text-xs text-muted-foreground mb-4 mt-1">Distribution by endpoint</p>
               {pieData.length === 0 ? (
-                <div className="h-[260px] flex items-center justify-center text-xs text-muted-foreground">No data yet</div>
+                <div className="h-[260px] flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground text-center px-4">
+                  No API calls yet.
+                  <Link to="/docs" className="text-primary font-medium inline-flex items-center gap-1.5 min-h-[44px]">
+                    Make your first call <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               ) : (
                 <ResponsiveContainer width="100%" height={260}>
                   <PieChart>
                     <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} paddingAngle={4}>
                       {pieData.map((_, i) => (
-                        <Cell key={i} fill={["#4a9eff", "#9b6bff", "#22d3a8", "#f59e0b"][i % 4]} />
+                        <Cell key={i} fill={["#3ef0b8", "#8b7cff", "#2dd4c4", "#fbbf24"][i % 4]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: "#0b1226", border: "1px solid #2952ff55", borderRadius: 12, fontSize: 12 }} />
+                    <Tooltip contentStyle={{ background: "#0d1514", border: "1px solid rgba(62,240,184,0.3)", borderRadius: 12, fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                   </PieChart>
                 </ResponsiveContainer>
@@ -152,38 +169,44 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* ENDPOINTS */}
-          <div className="grid md:grid-cols-2 gap-5">
-            <div className="card-3d rounded-2xl p-6">
-              <div className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center mb-4">
-                <QrCode className="w-5 h-5 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold">Generate UPI QR</h3>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">Create dynamic UPI QR codes instantly with your UPI ID, amount and merchant name. No API key required.</p>
-              <pre className="mt-4 p-3 rounded-lg bg-background/60 border border-border text-[11px] font-mono overflow-x-auto"><code>GET /api/public/genqr?upi=YOURUPI&amp;amount=10&amp;name=Store</code></pre>
-            </div>
-
-            <div className="card-3d rounded-2xl p-6">
-              <div className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center mb-4">
-                <ShieldCheck className="w-5 h-5 text-primary" />
-              </div>
-              <h3 className="text-xl font-semibold">Verify Payment</h3>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">Scan your Gmail inbox for FamPay confirmation. Requires a Gmail App Password.</p>
-              <pre className="mt-4 p-3 rounded-lg bg-background/60 border border-border text-[11px] font-mono overflow-x-auto"><code>GET /api/public/check?mail=...&amp;apppass=...&amp;utr=...&amp;amount=...</code></pre>
-              <Link to="/app-password" className="mt-3 inline-block text-xs text-primary hover:underline">How to get an App Password →</Link>
-            </div>
+          <div className="grid md:grid-cols-3 gap-4">
+            <EndpointCard
+              icon={Zap}
+              title="Auto-verify orders"
+              desc="Recommended. Create an order, show the unique-amount QR, and the payment confirms itself. API key required."
+              code="POST /api/public/orders"
+            />
+            <EndpointCard
+              icon={QrCode}
+              title="Generate UPI QR"
+              desc="Legacy fixed-amount QR with your UPI ID, amount and merchant name. API key required."
+              code="GET /api/public/genqr?key=...&upi=...&amount=10&name=Store"
+            />
+            <EndpointCard
+              icon={ShieldCheck}
+              title="Verify by UTR"
+              desc="Legacy manual backup check against your Gmail. Needs a Gmail App Password and your API key."
+              code="GET /api/public/check?key=...&mail=...&utr=...&amount=..."
+              footer={
+                <Link to="/app-password" className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline min-h-[44px]">
+                  How to get an App Password <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              }
+            />
           </div>
 
-          <div className="mt-8 card-3d rounded-2xl p-6">
-            <h3 className="text-lg font-semibold mb-4">Need help?</h3>
+          <div className="mt-5 card-3d rounded-3xl p-6">
+            <h3 className="font-bold mb-4">Need help?</h3>
             <div className="grid sm:grid-cols-2 gap-3 text-sm">
-              <a href="https://t.me/btwspark" target="_blank" rel="noopener" className="flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/10 transition">
-                <MessageCircle className="w-4 h-4 text-primary" />
+              <a href="https://t.me/btwspark" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-3 p-4 rounded-2xl border border-border hover:border-primary/40 hover:bg-primary/5 transition min-h-[56px]">
+                <MessageCircle className="w-5 h-5 text-primary" />
                 <span>Telegram: <strong>@btwspark</strong></span>
               </a>
-              <a href="mailto:fusioniu2026@gmail.com" className="flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/10 transition">
-                <Mail className="w-4 h-4 text-primary" />
-                <span>fusioniu2026@gmail.com</span>
+              <a href="mailto:contact@mespark.in"
+                className="flex items-center gap-3 p-4 rounded-2xl border border-border hover:border-primary/40 hover:bg-primary/5 transition min-h-[56px]">
+                <Mail className="w-5 h-5 text-primary" />
+                <span>contact@mespark.in</span>
               </a>
             </div>
           </div>
@@ -193,14 +216,30 @@ function Dashboard() {
   );
 }
 
+function EndpointCard({ icon: Icon, title, desc, code, footer }: {
+  icon: any; title: string; desc: string; code: string; footer?: React.ReactNode;
+}) {
+  return (
+    <div className="card-3d spotlight rounded-3xl p-6" {...spotlightProps()}>
+      <span className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-4">
+        <Icon className="w-5 h-5 text-primary" />
+      </span>
+      <h3 className="text-lg font-bold">{title}</h3>
+      <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{desc}</p>
+      <pre className="mt-4 p-3.5 rounded-xl bg-background/60 border border-border text-[11px] font-mono overflow-x-auto"><code>{code}</code></pre>
+      {footer}
+    </div>
+  );
+}
+
 function StatTile({ icon: Icon, label, value, accent }: { icon: any; label: string; value: string | number; accent: string }) {
   return (
-    <div className="card-3d rounded-xl p-5">
-      <div className="flex items-center justify-between mb-2">
+    <div className="card-3d spotlight rounded-3xl p-5" {...spotlightProps()}>
+      <div className="flex items-center justify-between mb-2.5">
         <span className="text-xs text-muted-foreground">{label}</span>
         <Icon className={`w-4 h-4 ${accent}`} />
       </div>
-      <div className={`text-2xl font-bold ${accent}`}>{value}</div>
+      <div className={`text-3xl font-display font-bold ${accent}`}>{value}</div>
     </div>
   );
 }

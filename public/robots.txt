@@ -3,6 +3,8 @@ Allow: /
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /keys
+Disallow: /login
+Disallow: /register
 Disallow: /api/
 
 Sitemap: https://fusioniuapi.mespark.in/sitemap.xml
