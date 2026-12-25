@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight, ShieldCheck, QrCode, MailCheck, Lock, Code2, CheckCircle2,
   XCircle, Bot, Globe, Timer, Fingerprint, Webhook, ChevronDown,
-  IndianRupee, ScanLine, BellRing,
+  IndianRupee, ScanLine, BellRing, Smartphone, Download,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -389,6 +389,29 @@ function Index() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="px-4 sm:px-6 pb-20">
+        <Reveal className="max-w-6xl mx-auto">
+          <div className="card-3d rounded-3xl p-7 sm:p-10 grid md:grid-cols-[auto_1fr_auto] items-center gap-6">
+            <span className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+              <Smartphone className="w-6 h-6 text-primary" />
+            </span>
+            <div>
+              <h2 className="text-2xl font-bold">Get the Android app</h2>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-xl">
+                The fusioniuApi Android app puts your dashboard, API keys and docs
+                one tap away. It loads this live website, so every update appears
+                in the app automatically. First launch needs internet, and Android
+                may show an &ldquo;unknown app&rdquo; warning during install — that is
+                normal for apps downloaded outside the Play Store.
+              </p>
+            </div>
+            <a href="/download/apk" className="btn-3d px-7 rounded-full font-semibold inline-flex items-center justify-center gap-2 min-h-[52px] w-full md:w-auto">
+              <Download className="w-4 h-4" /> Download Android App
+            </a>
+          </div>
+        </Reveal>
       </section>
 
       <section className="px-4 sm:px-6 pb-8">

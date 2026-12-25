@@ -271,6 +271,18 @@ npm install fusioniuapi
 See the [library README](./library/README.md) for full usage, including
 website and Telegram bot examples.
 
+## Android app
+
+Prefer an app on your phone? Download the fusioniuApi Android app:
+
+**[Download the Android app (APK)](https://fusioniuapi.mespark.in/download/apk)**
+
+It is a lightweight WebView app of the live website, so your dashboard, API
+keys and docs are one tap away and every website update appears in the app
+automatically — no reinstall needed. First launch needs internet. Android
+may show an "unknown app" warning during install; that is normal for apps
+downloaded outside the Play Store.
+
 ## Tech stack
 
 TanStack Start + React 19, Supabase (Postgres, Auth, RLS), `imapflow`

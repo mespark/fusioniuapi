@@ -180,6 +180,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a href="/download/apk" className="inline-flex items-center min-h-[40px] text-muted-foreground hover:text-primary transition">
+                  Download Android App
+                </a>
+              </li>
             </ul>
           </nav>
 
