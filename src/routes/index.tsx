@@ -23,7 +23,7 @@ function Index() {
         <div className="max-w-6xl mx-auto text-center relative">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass mb-8 text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-            API v2.0 is live
+            Auto-verify orders are live
           </div>
 
           {/* 3D floating logo */}
@@ -42,7 +42,7 @@ function Index() {
             </span>
           </h1>
           <p className="mt-7 max-w-2xl mx-auto text-lg text-muted-foreground leading-relaxed">
-            Integrate <span className="text-foreground font-medium">FamPay automatic payment verification</span> into your apps with blazing-fast APIs and military-grade security.
+            Create a payment order, show the QR, and get paid confirmed automatically — the buyer sends nothing back, no UTR copying. Built for websites and Telegram bots.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -77,14 +77,14 @@ function Index() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-4xl md:text-5xl font-bold">How It Works</h2>
-            <p className="mt-3 text-muted-foreground">Simple 3-step integration for automatic payment verification</p>
+            <p className="mt-3 text-muted-foreground">Simple 3-step integration — the buyer never sends a UTR or screenshot</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
             {[
               { n: "01", title: "Create Account", desc: "Register with email OTP, set your password, and login to your developer dashboard.", icon: Mail },
-              { n: "02", title: "Generate QR Code", desc: "Call the genqr API with your UPI ID, amount, and name to instantly create UPI QR codes.", icon: QrCode },
-              { n: "03", title: "Verify Payment", desc: "Use UTR or FamPay Txn ID — our system scans your Gmail inbox to confirm transactions automatically.", icon: CheckCircle2 },
+              { n: "02", title: "Create Payment Order", desc: "One API call returns a QR for a unique amount (Rs 100.01, Rs 100.02...). The extra paise identify the order, so same-price buyers never mix up.", icon: QrCode },
+              { n: "03", title: "Auto-Verified", desc: "As soon as the buyer pays, the confirmation email in your Gmail marks the order paid. Poll the status or receive a signed webhook.", icon: CheckCircle2 },
             ].map((s) => (
               <div key={s.n} className="card-3d rounded-2xl p-7 relative">
                 <div className="text-6xl font-bold text-primary/15 absolute top-4 right-5">{s.n}</div>
@@ -107,8 +107,8 @@ function Index() {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[
-              { t: "Military-Grade Security", d: "SSL-encrypted APIs and zero data retention beyond verification.", i: Shield },
-              { t: "Real-Time Verification", d: "Instant payment confirmation via Gmail IMAP scanning. No manual checks required.", i: Zap },
+              { t: "Unique-Amount Orders", d: "Every order gets its own payable amount, expiry and idempotency key. Simultaneous same-price payments stay unambiguous.", i: Shield },
+              { t: "Auto-Verification", d: "Payment confirmation via Gmail IMAP scanning, usually within seconds to 1-2 minutes. No manual checks, no UTR from the buyer.", i: Zap },
               { t: "Fraud Prevention", d: "Duplicate UTR detection and amount validation prevent double-spending and replay attacks.", i: Lock },
               { t: "Dynamic UPI QR", d: "Generate dynamic UPI QR codes instantly with merchant name, amount and UPI ID baked in.", i: QrCode },
               { t: "Detailed Analytics", d: "Track all your API calls and statuses from the developer dashboard.", i: Activity },
@@ -130,18 +130,18 @@ function Index() {
       <section className="px-5 pb-32">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <h2 className="text-4xl md:text-5xl font-bold">Without vs With Signup</h2>
-            <p className="mt-3 text-muted-foreground">You can try the API instantly — sign up to unlock the full experience.</p>
+            <h2 className="text-4xl md:text-5xl font-bold">How Access Works</h2>
+            <p className="mt-3 text-muted-foreground">Every API call needs a free API key. Sign up once, create a key, start integrating.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="card-3d rounded-2xl p-7">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Without Signup</div>
-              <h3 className="text-2xl font-bold mb-4">Try it free</h3>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Before Signup</div>
+              <h3 className="text-2xl font-bold mb-4">Read and explore</h3>
               <ul className="space-y-3 text-sm">
-                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> Public API access (check & QR generator)</li>
-                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> Use your own Gmail + App Password</li>
-                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> Read the full documentation</li>
-                <li className="flex gap-2 text-muted-foreground"><span className="w-4 h-4 mt-0.5 shrink-0 text-center">·</span> No personal dashboard</li>
+                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> Install the JavaScript library: npm install fusioniuapi and examples</li>
+                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> See how auto-verify orders work</li>
+                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 shrink-0" /> Install the JavaScript library: npm install fusioniuapi</li>
+                <li className="flex gap-2 text-muted-foreground"><span className="w-4 h-4 mt-0.5 shrink-0 text-center">·</span> API calls need a free API key</li>
                 <li className="flex gap-2 text-muted-foreground"><span className="w-4 h-4 mt-0.5 shrink-0 text-center">·</span> No request history / logs</li>
                 <li className="flex gap-2 text-muted-foreground"><span className="w-4 h-4 mt-0.5 shrink-0 text-center">·</span> No saved settings</li>
               </ul>
@@ -151,10 +151,10 @@ function Index() {
               <div className="text-xs uppercase tracking-wider text-primary mb-2">With Signup (Free)</div>
               <h3 className="text-2xl font-bold mb-4">Full experience</h3>
               <ul className="space-y-3 text-sm">
-                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Everything in Without Signup</li>
+                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> API key for orders, QR and verification</li>
                 <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Personal dashboard</li>
                 <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Full request history & logs</li>
-                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Saved Gmail / App Password</li>
+                <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Auto-verify orders with webhooks</li>
                 <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Interactive API playground</li>
                 <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" /> Priority support from @btwspark</li>
               </ul>
@@ -181,10 +181,11 @@ function Index() {
         <div className="mx-auto max-w-3xl">
           <h2 className="text-2xl font-semibold">What is fusioniuApi?</h2>
           <p className="mt-3 text-muted-foreground">
-            fusioniuApi is a developer API that generates UPI payment QR codes and verifies
-            payments by matching the UTR or transaction ID in a Gmail inbox. It works with
-            plain GET requests and returns JSON. Create an account, generate an API key, and
-            call two endpoints: genqr and check.
+            fusioniuApi is a developer API for accepting UPI payments without a payment gateway.
+            Create an auto-verify order and the buyer pays a unique-amount QR; the payment is
+            confirmed from the FamPay email in your Gmail inbox, with no UTR sent by the buyer.
+            A JavaScript library (npm install fusioniuapi), signed webhooks and a manual
+            UTR check backup are included. Every API call needs a free API key.
           </p>
         </div>
       </section>

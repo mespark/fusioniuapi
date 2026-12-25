@@ -1,226 +1,231 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,100:8b5cf6&height=200&section=header&text=fusioniuApi&fontSize=60&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=UPI%20QR%20%2B%20Payment%20Verification%20API&descAlignY=58&descSize=18" width="100%"/>
+# fusioniuApi
 
-<a href="https://fusioniuapi.mespark.in">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=8B5CF6&center=true&vCenter=true&width=600&lines=Generate+UPI+QR+Codes+Instantly;Verify+Payments+from+Your+Inbox;Built+with+TanStack+Start+%2B+Supabase" alt="Typing SVG" />
-</a>
+**UPI payments with auto-verification — buyer pays, payment confirms itself.**
 
-<br/>
-
-[![Live](https://img.shields.io/badge/Live-fusioniuapi.mespark.in-6366f1?style=for-the-badge&logo=vercel&logoColor=white)](https://fusioniuapi.mespark.in)
+[![Live](https://img.shields.io/badge/Live-fusioniuapi.mespark.in-6366f1?style=for-the-badge)](https://fusioniuapi.mespark.in)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8b5cf6?style=for-the-badge)](./LICENSE)
-[![Made by](https://img.shields.io/badge/Made%20by-mespark-ff69b4?style=for-the-badge&logo=github)](https://github.com/mespark)
-
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
+[![Made by](https://img.shields.io/badge/Made%20by-Spark-ff69b4?style=for-the-badge)](https://mespark.in)
 
 </div>
 
 ---
 
-## Overview
+## What it does
 
-**fusioniuApi** is a small self-hosted API for two jobs: generating UPI payment QR codes, and checking whether a payment arrived by reading the confirmation email in a Gmail inbox over IMAP.
+Small sellers and bot developers can accept UPI payments **without a payment
+gateway and without asking the buyer for a UTR or screenshot**:
 
-Two endpoints. Plain `GET` requests. JSON responses. A dashboard lets each user create and manage API keys, and an admin panel lets you monitor and block abusers.
+1. Your server creates a payment order for your price, e.g. ₹100.
+2. The API returns a QR for a **unique amount** — ₹100.01, ₹100.02, … The
+   extra paise identify this exact order, so two buyers paying the same price
+   at the same time can never be mixed up.
+3. The buyer pays the exact amount shown in the QR and sends nothing back.
+4. The API watches the seller's Gmail for the FamPay "You received" email with
+   that exact amount and marks the order `paid`. Poll the status, use
+   `waitForPayment()` from the library, or receive a signed webhook.
+5. The QR expires (10 minutes by default). Late payments are reported as
+   `expired` with `late_payment_detected`, never silently accepted.
 
-> **Important.** This is a hobby-grade tool, not a payment gateway. Email-based verification cannot replace a gateway's server-to-server confirmation. Read [Limitations](#limitations) before using it for real money.
+> **Important.** This is not a payment gateway. Verification trusts the
+> confirmation email in the seller's Gmail inbox and can take seconds to
+> 1–2 minutes. Read [Limitations](#limitations) before using it for real money.
 
-## Table of Contents
-
-- [Features](#features)
-- [How it works](#how-it-works)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [API reference](#api-reference)
-- [Deploy on Vercel](#deploy-on-vercel)
-- [Security notes](#security-notes)
-- [Limitations](#limitations)
-- [Disclaimer](#disclaimer)
-- [Author](#author)
-- [Contact](#contact)
-- [License](#license)
-
-## Features
-
-| | |
-|---|---|
-| **Instant QR generation** | Turn any UPI ID, amount and payee name into a scannable QR (base64 PNG) |
-| **Payment verification** | Finds the confirmation email in Gmail (last 7 days) and matches it by UTR or transaction ID |
-| **One-time verification** | Each UTR or transaction ID can be verified only once (enforced by a unique DB constraint) |
-| **API key auth** | Per-user keys with usage counter, last-used time and an on/off switch |
-| **OTP signup** | Email OTP verification before an account is created |
-| **Dashboard and admin panel** | Manage keys, watch activity, block users |
-| **Row Level Security** | Every table has RLS enabled; admin access is decided in the database by `has_role()` |
-
-## How it works
-
-```mermaid
-flowchart LR
-  C[Your app / cURL] -->|GET + API key| A[TanStack Start on Vercel]
-  A -->|service role, server only| S[(Supabase Postgres + Auth)]
-  A -->|IMAP, per request| G[Gmail inbox]
-  A -->|SMTP| M[OTP emails]
-  U[Browser dashboard] -->|publishable key + RLS| S
-```
-
-1. A user signs up (email OTP), then creates an API key in the dashboard.
-2. `GET /api/public/genqr` returns a QR for the given UPI ID and amount.
-3. After the customer pays, `GET /api/public/check` logs in to the merchant's Gmail with an App Password, searches recent "You received" emails, and matches the UTR or transaction ID and the amount.
-4. A matched transaction is recorded in `verified_transactions`, so it cannot be verified twice.
-
-## Tech stack
-
-- [TanStack Start](https://tanstack.com/start), React 19, file-based routing and SSR
-- [Supabase](https://supabase.com): Postgres, Auth, Row Level Security
-- Tailwind CSS v4 and shadcn/ui, Three.js hero
-- `imapflow` (Gmail IMAP), `nodemailer` (OTP emails), `qrcode`
-- Nitro, deployed to Vercel serverless
-
-## Getting started
-
-### Prerequisites
-
-- [Bun](https://bun.sh) and Node.js 20.19+ (or 22+)
-- A [Supabase](https://supabase.com) project
-- A Gmail account with an [App Password](https://myaccount.google.com/apppasswords) to send signup OTP emails
-
-### Setup
+## Quick start (JavaScript library)
 
 ```bash
-# 1. Clone
-git clone https://github.com/mespark/fusioniuapi.git
-cd fusioniuapi
-
-# 2. Install
-bun install
-
-# 3. Environment
-cp .env.example .env
-# fill in the values (see the table below)
-
-# 4. Database: open supabase/setup.sql, replace admin@example.com with your
-#    admin email, then run the whole file in the Supabase SQL Editor.
-
-# 5. Run
-bun run dev
+npm install fusioniuapi
 ```
 
-The app runs at `http://localhost:3000`.
+```js
+import { FusioniuClient } from "fusioniuapi";
 
-**Admin email.** The admin account is identified by email in three places. Set the same address in all of them before you deploy:
+const payments = new FusioniuClient({
+  apiKey: process.env.FUSIONIU_API_KEY,          // free key from the dashboard
+  gmailEmail: process.env.SELLER_GMAIL,          // inbox receiving FamPay emails
+  gmailAppPassword: process.env.SELLER_GMAIL_APP_PASSWORD, // server only!
+});
 
-- `supabase/setup.sql` (grants the `admin` role on signup)
-- `src/routes/admin.tsx` (`ADMIN_EMAIL`)
-- `src/components/SiteLayout.tsx` (`isAdmin`)
+const order = await payments.createOrder({
+  amount: 100,
+  upiId: "yourname@fam",
+  payeeName: "My Store",
+  idempotencyKey: "cart-42",                     // safe retries
+});
 
-Then sign up with that email to get access to `/admin`. Real access control is enforced in the database by `has_role()`, the two code checks only decide what the UI shows.
+// Show order.qr_image. Buyer pays order.payable_amount exactly (e.g. ₹100.01).
 
-> `supabase/migrations/` holds historical schema snapshots. Do not apply them one after another, use `supabase/setup.sql` on a fresh project.
+const final = await payments.waitForPayment(order.id);
+if (final.status === "paid") {
+  console.log("Paid by", final.sender_name, "UTR", final.utr);
+}
+```
 
-## Environment variables
-
-See [`.env.example`](./.env.example).
-
-| Variable | Used by | Description |
-|---|---|---|
-| `SUPABASE_URL`, `VITE_SUPABASE_URL` | server, browser | Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PUBLISHABLE_KEY` | server, browser | Publishable (anon) key |
-| `SUPABASE_SERVICE_ROLE_KEY` | server only | Secret key. Never commit it, never prefix it with `VITE_` |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | server | Gmail account and App Password that send signup OTP emails |
-
-> Never commit `.env`. On Vercel, add these under Project Settings, Environment Variables.
+Works the same in a Telegram/WhatsApp bot — see
+[`library/examples/`](./library/examples) and the
+[library README](./library/README.md).
 
 ## API reference
 
-Interactive docs are available at `/docs` once the app is running. Both endpoints need an API key created in your dashboard.
+Every call needs a free API key (sign up at
+[fusioniuapi.mespark.in](https://fusioniuapi.mespark.in), create a key in the
+dashboard). There is no unauthenticated API access.
 
-### Generate a QR code
-
-```
-GET /api/public/genqr?key=YOUR_API_KEY&upi=yourname@fam&amount=10&name=My%20Store
-```
-
-```json
-{ "status": "success", "data": { "qr_image": "data:image/png;base64,..." } }
-```
-
-### Verify a payment
+### Create auto-verify order
 
 ```
-GET /api/public/check?key=YOUR_API_KEY&mail=you@gmail.com&apppass=APP_PASSWORD&utr=UTR_NUMBER&amount=10
-```
+POST /api/public/orders
+Authorization: Bearer YOUR_API_KEY
+Idempotency-Key: cart-42            (optional, recommended)
+Content-Type: application/json
 
-Use `txnid=` instead of `utr=` to match by transaction ID.
-
-```json
 {
-  "status": "success",
-  "data": { "sender_name": "John Doe", "amount": 10, "verified_at": "19-08-2026 14:32:10" }
+  "amount": 100,
+  "upiId": "yourname@fam",
+  "payeeName": "My Store",
+  "webhookUrl": "https://your-site.example.com/webhook",   // optional
+  "expiresInSeconds": 600,                                  // 60–3600
+  "metadata": { "cart_id": "42" },                          // optional, echoed back
+  "gmailEmail": "seller@gmail.com",                         // optional, see below
+  "gmailAppPassword": "abcd efgh ijkl mnop"                 // optional, see below
 }
 ```
+
+Response `201`: order `id`, `payable_amount` (unique), `qr_image` (base64
+PNG), `upi_uri`, `expires_at`, `status_url`, and `webhook_secret` when a
+webhook URL was given.
+
+**Gmail credentials** can be supplied two ways:
+
+- **Stored (for webhooks):** send them at order creation. The App Password is
+  stored AES-256-GCM encrypted (`ORDER_CREDENTIAL_SECRET`) and used by the
+  background sweep so webhooks fire without anyone polling.
+- **Per poll (nothing stored):** omit them at creation and send
+  `x-gmail-email` / `x-gmail-app-password` headers on status checks.
+
+Secrets always travel in headers or the request body — never in the URL.
+
+### Order status
+
+```
+GET /api/public/orders/ORDER_ID
+Authorization: Bearer YOUR_API_KEY
+```
+
+Status is `pending` / `paid` / `expired` / `failed`. A pending check triggers
+a throttled Gmail scan. Poll every 3–5 seconds. Paid orders include
+`sender_name`, `utr`, `txn_id` and `paid_at`.
+
+### Webhooks
+
+With `webhookUrl` set, `order.paid` / `order.expired` events are POSTed as
+JSON with an `x-fusioniu-signature: t=<unix>,v1=<hmac>` header
+(HMAC-SHA256 over `timestamp.body`, key = the order's `webhook_secret`).
+Verify with `verifyWebhookSignature()` from the library. Deliveries retry
+with backoff (1m, 5m, 30m, 2h, 12h) and can repeat — make your handler
+idempotent and treat the status endpoint as the source of truth.
+
+Background scanning/webhook retries run through
+`POST /api/public/orders-sweep` with `Authorization: Bearer $CRON_SECRET`;
+call it every minute from any cron service.
+
+### Legacy endpoints (still supported)
+
+```
+GET /api/public/genqr?key=KEY&upi=yourname@fam&amount=10&name=My%20Store
+GET /api/public/check?key=KEY&mail=you@gmail.com&apppass=APP_PASSWORD&utr=UTR&amount=10
+```
+
+`genqr` makes a plain fixed-amount QR. `check` verifies manually by UTR or
+FamPay txn ID — the backup path when a buyer paid the rounded amount or paid
+after the QR expired. One UTR/txn/email can verify only once across **both**
+systems. Note the legacy `check` takes the App Password in the query string,
+which can land in logs; prefer orders, and use a dedicated Gmail inbox.
+
+### Edge cases
+
+| Case | Behaviour |
+|---|---|
+| Two buyers, same price, same second | Different unique amounts; no mix-up (DB-enforced) |
+| 99 pending orders at the same price/UPI | `409 amount_pool_exhausted`; retry after one expires |
+| Buyer pays rounded amount | Not auto-verified; settle via manual `check` with their UTR |
+| Payment after expiry | `expired` + `late_payment_detected`; payment not consumed |
+| Same payment email twice | One email/UTR pays one order, ever (unique DB constraint) |
+| Duplicate create request | Same `Idempotency-Key` returns the same order |
+| Gmail login fails | Stays `pending` with `scan_error: "gmail_auth_failed"` |
+| Webhook receiver down | Retried with backoff; status endpoint always tells the truth |
 
 ### Status codes
 
 | Code | Meaning |
 |---|---|
-| 200 | Payment found and verified |
-| 400 | Missing or invalid parameters |
-| 401 | Missing or invalid API key, or Gmail login failed |
+| 200 / 201 | OK / order created |
+| 400 | Invalid parameters |
+| 401 | Missing/invalid API key, or Gmail login failed (legacy check) |
 | 403 | API key disabled or account blocked |
-| 404 | No matching payment email found |
-| 409 | Transaction already verified, or amount mismatch |
+| 404 | Order/transaction not found |
+| 409 | Already verified, amount mismatch, idempotency conflict, amount pool exhausted |
+| 429 | Rate limited — slow down |
+| 503 | Orders migration or server secret not configured |
 
-## Deploy on Vercel
+## Tech stack
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new).
-2. Add the environment variables from the table above.
-   - `VITE_*` variables are embedded in the browser bundle, so Vercel does not allow them to be marked Sensitive.
-   - Mark `SUPABASE_SERVICE_ROLE_KEY` and `GMAIL_APP_PASSWORD` as **Sensitive**.
-3. Deploy. After changing any `VITE_*` variable, redeploy without build cache.
+TanStack Start + React 19, Supabase (Postgres, Auth, RLS), `imapflow`
+(Gmail IMAP), `qrcode`, Tailwind CSS v4, Nitro on Vercel.
+
+## Self-hosting
+
+```bash
+git clone https://github.com/mespark/fusioniuapi.git
+cd fusioniuapi
+bun install
+cp .env.example .env   # fill in values
+bun run dev
+```
+
+Database: on a fresh Supabase project run `supabase/setup.sql` (replace the
+admin email first), then run every file in `supabase/migrations/` that is
+newer than your schema — currently
+`20261225120000_payment_orders.sql` adds auto-verify orders to existing
+projects. Set `ORDER_CREDENTIAL_SECRET` and `CRON_SECRET` in production, and
+schedule the sweep endpoint every minute.
 
 ## Security notes
 
-- Secrets live in environment variables. The service role key is used only on the server.
-- RLS is enabled on every table. Admin rights are stored in `user_roles` and checked in the database.
-- The Gmail App Password is used for one IMAP session per verification request and is not stored by the app.
-- **Query strings can end up in logs.** `apppass` is sent as a URL parameter, so your hosting provider, proxies or browser history may record it. Use a dedicated Gmail account that only receives payment emails, revoke the App Password if you suspect exposure, and prefer server-to-server calls over browser calls.
+- API keys can be disabled per user; blocked accounts are rejected.
+- Stored Gmail App Passwords are AES-256-GCM encrypted at rest; the manual
+  legacy endpoint never stores them. Use a dedicated Gmail account that only
+  receives payment emails, and revoke the App Password if you suspect exposure.
+- Webhook URLs must be public `https://` (private/metadata hosts are rejected)
+  and payloads are HMAC-signed.
+- RLS is enabled on every table; orders are reachable only server-side.
 
 ## Limitations
 
-- Verification trusts what is in the mailbox. It is not a cryptographic proof of payment.
-- It depends on the wording of one provider's confirmation email ("You received ..."). If that format changes, matching can break.
-- It reads only the last 7 days of mail.
-- There is no built-in rate limiting beyond API key checks.
+- Not a payment gateway: verification trusts mailbox contents, which is not
+  cryptographic proof of payment.
+- Depends on FamPay's "You received" email wording; a format change can break
+  matching until updated.
+- Email delay means confirmation takes seconds to 1–2 minutes.
+- Buyers must pay the exact unique amount; rounded payments need manual UTR
+  verification.
+- Rate limiting is basic (per-instance); put a real gateway in front for
+  high-volume production use.
 
-For anything where money is at stake, confirm the payment with your bank or payment gateway as well.
+For anything where money is at stake, confirm with your bank or gateway too.
 
 ## Disclaimer
 
-This project is not affiliated with, endorsed by, or connected to FamPay, Google, NPCI or any bank or payment provider. Names are used only to describe compatibility. You are responsible for following the terms of the services you connect and the laws that apply to you. The software is provided as is, see the license.
+Not affiliated with FamPay, Google, NPCI, or any bank/payment provider. Names
+describe compatibility only. You are responsible for the terms of the services
+you connect and the laws that apply to you. Provided as is; see the license.
 
 ## Author
 
-Built and maintained by **[mespark](https://github.com/mespark)**.
-
-If you fork or reuse this project, please keep the license notice intact.
-
-## Contact
-
-Questions, feedback or collaboration:
-
-- Email: **contact@mespark.in**
-- Telegram: [@btwspark](https://t.me/btwspark)
+Built by **[Spark](https://mespark.in)** ([@mespark](https://github.com/mespark)).
+Questions: contact@mespark.in · Telegram [@btwspark](https://t.me/btwspark)
 
 ## License
 
-Released under the **MIT License**, see [`LICENSE`](./LICENSE).
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,100:6366f1&height=100&section=footer" width="100%"/>
-</div>
+MIT — see [`LICENSE`](./LICENSE).

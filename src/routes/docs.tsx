@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { CodeBlock } from "@/components/CodeBlock";
 import { useState } from "react";
-import { QrCode, ShieldCheck, Terminal, Globe2, Braces } from "lucide-react";
+import { QrCode, ShieldCheck, Terminal, Globe2, Braces, Zap } from "lucide-react";
 import { ApiPlayground } from "@/components/ApiPlayground";
 
 export const Route = createFileRoute("/docs")({
@@ -26,13 +26,14 @@ function Docs() {
 
   const samples: Record<string, { genqr: string; check: string }> = {
     curl: {
-      genqr: `curl "${BASE}/api/public/genqr?upi=yourname@fam&amount=10&name=My%20Store"`,
-      check: `curl "${BASE}/api/public/check?mail=you@gmail.com&apppass=abcdefghijklmnop&utr=301268197755&amount=10"`,
+      genqr: `curl "${BASE}/api/public/genqr?key=YOUR_API_KEY&upi=yourname@fam&amount=10&name=My%20Store"`,
+      check: `curl "${BASE}/api/public/check?key=YOUR_API_KEY&mail=you@gmail.com&apppass=abcdefghijklmnop&utr=301268197755&amount=10"`,
     },
     python: {
       genqr: `import requests
 
 resp = requests.get("${BASE}/api/public/genqr", params={
+    "key": "YOUR_API_KEY",
     "upi": "yourname@fam",
     "amount": 10,
     "name": "My Store",
@@ -42,6 +43,7 @@ print(data["data"]["qr_image"])  # base64 PNG data URL`,
       check: `import requests
 
 resp = requests.get("${BASE}/api/public/check", params={
+    "key":     "YOUR_API_KEY",
     "mail":    "you@gmail.com",
     "apppass": "abcdefghijklmnop",   # 16-char Gmail App Password
     "utr":     "301268197755",        # OR use "txnid": "FMPIB..."
@@ -56,6 +58,7 @@ else:
     js: {
       genqr: `// Node.js or browser fetch
 const params = new URLSearchParams({
+  key: "YOUR_API_KEY",
   upi: "yourname@fam",
   amount: "10",
   name: "My Store",
@@ -64,6 +67,7 @@ const res = await fetch(\`${BASE}/api/public/genqr?\${params}\`);
 const data = await res.json();
 console.log(data.data.qr_image); // base64 PNG`,
       check: `const params = new URLSearchParams({
+  key:     "YOUR_API_KEY",
   mail:    "you@gmail.com",
   apppass: "abcdefghijklmnop",
   utr:     "301268197755",   // or txnid: "FMPIB..."
@@ -81,7 +85,7 @@ if (result.status === "success") {
       genqr: `<!-- Embed UPI QR directly in your HTML page -->
 <img id="qr" alt="UPI QR" />
 <script>
-  fetch("${BASE}/api/public/genqr?upi=yourname@fam&amount=10&name=My%20Store")
+  fetch("${BASE}/api/public/genqr?key=YOUR_API_KEY&upi=yourname@fam&amount=10&name=My%20Store")
     .then(r => r.json())
     .then(d => { document.getElementById("qr").src = d.data.qr_image; });
 </script>`,
@@ -89,7 +93,7 @@ if (result.status === "success") {
 <pre id="out"></pre>
 <script>
   document.getElementById("verify").onclick = async () => {
-    const r = await fetch("${BASE}/api/public/check?mail=you@gmail.com&apppass=abcdefghijklmnop&utr=301268197755&amount=10");
+    const r = await fetch("${BASE}/api/public/check?key=YOUR_API_KEY&mail=you@gmail.com&apppass=abcdefghijklmnop&utr=301268197755&amount=10");
     document.getElementById("out").textContent = JSON.stringify(await r.json(), null, 2);
   };
 </script>`,
@@ -114,7 +118,7 @@ if (result.status === "success") {
             API <span className="text-primary glow-text">Documentation</span>
           </h1>
           <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
-            Integrate FamPay payment verification into your application in minutes with our simple REST API.
+            Accept UPI payments with auto-verification: create an order, show the QR, get confirmed automatically. The buyer sends nothing back.
           </p>
         </div>
       </section>
@@ -126,7 +130,7 @@ if (result.status === "success") {
             <div>
               <h3 className="font-semibold text-lg">🔑 You need an API key</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Every request to <code className="text-primary">/genqr</code> and <code className="text-primary">/check</code> requires <code className="text-primary">?key=YOUR_API_KEY</code>.
+                Every API request requires a key: <code className="text-primary">Authorization: Bearer YOUR_API_KEY</code> for orders, or <code className="text-primary">?key=YOUR_API_KEY</code> on the legacy endpoints.
                 Sign up, then generate a key from your dashboard.
               </p>
             </div>
@@ -144,6 +148,104 @@ if (result.status === "success") {
 
           {/* LIVE PLAYGROUND */}
           <ApiPlayground />
+
+
+          {/* AUTO-VERIFY ORDERS */}
+          <div className="card-3d rounded-2xl p-7 border border-primary/30">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold">Auto-Verify Orders (recommended)</h2>
+                <p className="text-xs text-muted-foreground">Buyer pays, payment confirms itself. No UTR, no screenshot.</p>
+              </div>
+            </div>
+
+            <ol className="list-decimal ml-5 space-y-2 text-sm text-muted-foreground">
+              <li>Your server creates an order for your price, for example Rs 100.</li>
+              <li>The API returns a QR for a <strong className="text-foreground">unique amount</strong> — Rs 100.01, Rs 100.02 and so on. The extra paise identify this exact order, so two buyers paying the same price at the same time are never mixed up.</li>
+              <li>The buyer pays the exact amount shown. Tell them not to round it.</li>
+              <li>We watch your Gmail for the FamPay "You received" email with that exact amount and mark the order <code className="text-primary">paid</code>. Poll the status every 3-5 seconds, or receive a signed webhook.</li>
+              <li>The QR expires after 10 minutes by default. Late payments are reported as expired with <code className="text-primary">late_payment_detected</code>, never silently accepted.</li>
+            </ol>
+
+            <h4 className="font-semibold mt-6 mb-2 text-sm">Create order</h4>
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-background/60 border border-border font-mono text-xs overflow-x-auto">
+              <span className="px-2 py-0.5 rounded bg-primary/20 text-primary font-semibold">POST</span>
+              <span className="text-muted-foreground">{BASE}/api/public/orders</span>
+            </div>
+            <CodeBlock lang="js" code={`// npm install fusioniuapi
+import { FusioniuClient } from "fusioniuapi";
+
+const payments = new FusioniuClient({
+  apiKey: process.env.FUSIONIU_API_KEY,
+  gmailEmail: process.env.SELLER_GMAIL,
+  gmailAppPassword: process.env.SELLER_GMAIL_APP_PASSWORD, // server only
+});
+
+const order = await payments.createOrder({
+  amount: 100,
+  upiId: "yourname@fam",
+  payeeName: "My Store",
+  idempotencyKey: "cart-42",
+});
+// Show order.qr_image; buyer pays order.payable_amount exactly.
+
+const final = await payments.waitForPayment(order.id);
+if (final.status === "paid") {
+  // deliver the product
+}`} />
+            <p className="text-sm text-muted-foreground mt-3">
+              Raw HTTP works too: send <code className="text-primary">Authorization: Bearer YOUR_API_KEY</code> and a JSON body
+              with <code className="text-primary">amount</code>, <code className="text-primary">upiId</code>, <code className="text-primary">payeeName</code>,
+              optional <code className="text-primary">webhookUrl</code>, <code className="text-primary">expiresInSeconds</code> (60-3600),
+              <code className="text-primary">metadata</code> and Gmail credentials. An <code className="text-primary">Idempotency-Key</code> header
+              makes retries safe. Secrets go in headers/body, never in the URL.
+            </p>
+
+            <h4 className="font-semibold mt-6 mb-2 text-sm">Order status</h4>
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-background/60 border border-border font-mono text-xs overflow-x-auto">
+              <span className="px-2 py-0.5 rounded bg-success/20 text-success font-semibold">GET</span>
+              <span className="text-muted-foreground">{BASE}/api/public/orders/ORDER_ID</span>
+            </div>
+            <CodeBlock lang="json" code={`{
+  "status": "success",
+  "data": {
+    "id": "9b1d...",
+    "status": "paid",
+    "amount": 100,
+    "payable_amount": 100.01,
+    "sender_name": "Rahul Sharma",
+    "utr": "301268197755",
+    "paid_at": "2026-12-25T06:10:00.000Z",
+    "expires_at": "2026-12-25T06:15:00.000Z"
+  }
+}`} />
+            <p className="text-sm text-muted-foreground mt-3">
+              Status is one of <code className="text-primary">pending</code>, <code className="text-primary">paid</code>,
+              <code className="text-primary">expired</code>, <code className="text-primary">failed</code>. If Gmail credentials were not
+              stored at creation, send them per poll in <code className="text-primary">x-gmail-email</code> and
+              <code className="text-primary">x-gmail-app-password</code> headers. Stored credentials are kept AES-256-GCM encrypted
+              and let webhooks fire without polling.
+            </p>
+
+            <h4 className="font-semibold mt-6 mb-2 text-sm">Webhooks</h4>
+            <p className="text-sm text-muted-foreground">
+              With <code className="text-primary">webhookUrl</code> set, we POST <code className="text-primary">order.paid</code> /
+              <code className="text-primary">order.expired</code> events with an <code className="text-primary">x-fusioniu-signature</code> header
+              (HMAC-SHA256, verify with <code className="text-primary">verifyWebhookSignature</code> from the library).
+              Deliveries retry with backoff and can repeat — make your handler idempotent and
+              treat the status endpoint as the source of truth.
+            </p>
+
+            <div className="mt-4 p-4 rounded-lg bg-primary/10 border border-primary/30 text-sm">
+              <strong className="text-primary">Honest limits:</strong> this is not a payment gateway. Confirmation trusts the
+              FamPay email in your Gmail and can take seconds to 1-2 minutes. If the buyer pays the rounded
+              amount instead of the exact paise, settle it manually with the /check endpoint below using their UTR.
+              Keep the Gmail App Password on your server only, in a dedicated inbox.
+            </div>
+          </div>
 
           {/* ENDPOINT 1 */}
           <div className="card-3d rounded-2xl p-7">
@@ -313,7 +415,9 @@ if (result.status === "success") {
                     ["403", "Forbidden", "IMAP access disabled or account restricted"],
                     ["404", "Not Found", "Payment not found in email inbox"],
                     ["409", "Conflict", "Amount mismatch or duplicate transaction"],
+                    ["429", "Rate Limited", "Too many requests; slow down polling"],
                     ["500", "Server Error", "Mailbox scan failed; try again"],
+                    ["503", "Not Configured", "Orders migration or server secret missing"],
                   ].map((r) => (
                     <tr key={r[0]}>
                       <td className="py-2 pr-4 font-mono text-destructive">{r[0]}</td>

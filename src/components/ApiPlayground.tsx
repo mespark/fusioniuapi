@@ -79,7 +79,7 @@ export function ApiPlayground() {
       <div className="flex items-center justify-between gap-4 mb-5">
         <div>
           <h3 className="text-xl font-bold">Live API Playground</h3>
-          <p className="text-xs text-muted-foreground mt-1">Try the API directly from your browser. No signup needed.</p>
+          <p className="text-xs text-muted-foreground mt-1">Try the API directly from your browser. Paste your API key from the dashboard.</p>
         </div>
         <div className="flex bg-input rounded-lg p-1 border border-border">
           {(["genqr", "check"] as Endpoint[]).map((e) => (
