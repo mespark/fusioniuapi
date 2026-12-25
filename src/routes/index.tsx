@@ -131,7 +131,7 @@ function CodeWindow() {
     <div className="code-window rounded-2xl overflow-hidden text-left">
       <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border">
         <span className="text-xs font-mono text-muted-foreground">checkout.js — your server</span>
-        <span className="chip !py-0.5 !px-2.5 text-[10px] font-mono">library coming to npm soon</span>
+        <span className="chip !py-0.5 !px-2.5 text-[10px] font-mono">npm install fusioniuapi</span>
       </div>
       <pre className="p-4 sm:p-5 text-[12.5px] sm:text-[13px] leading-6 overflow-x-auto">
         <code>
@@ -158,7 +158,7 @@ const FAQS = [
   { q: "How fast is confirmation?", a: "As fast as the payment email arrives — usually seconds, sometimes 1–2 minutes. Show a “checking your payment” state in your app while the order is pending. This is email-based verification, not instant bank confirmation." },
   { q: "What if the buyer pays the rounded amount or pays late?", a: "A rounded payment is not auto-verified; settle it manually with the legacy /check endpoint using the buyer's UTR. A payment after the QR expires is reported as expired with late_payment_detected and is never silently accepted, so you can refund or deliver by hand." },
   { q: "Is my Gmail password safe?", a: "You use a Gmail App Password, never your real password, and it should stay on your server only. If you store it for webhook delivery it is kept AES-256-GCM encrypted. Best practice: use a dedicated Gmail inbox that only receives payment emails, so you can revoke access anytime." },
-  { q: "What does it cost?", a: "The API key is free and the project is open source under the MIT licence, so you can also self-host it. The JavaScript library is coming to npm soon; until then it lives in the library folder of the GitHub repository." },
+  { q: "What does it cost?", a: "The API key is free and the project is open source under the MIT licence, so you can also self-host it. The JavaScript library is on npm: npm install fusioniuapi (npmjs.com/package/fusioniuapi)." },
 ];
 
 const FEATURES = [
@@ -166,7 +166,7 @@ const FEATURES = [
   { icon: Webhook, title: "Signed webhooks", wide: false, desc: "HMAC-signed order.paid events with automatic retries and backoff. Prefer polling? That works too." },
   { icon: ShieldCheck, title: "One payment, one order", wide: false, desc: "A confirmation email or UTR can verify exactly once, across both auto-verify and the manual check. Replays are rejected." },
   { icon: Timer, title: "Honest expiry", wide: false, desc: "QRs expire in 10 minutes by default. Late payments are flagged with late_payment_detected, never silently accepted." },
-  { icon: Bot, title: "Bots & websites", wide: false, desc: "Plain REST + JSON, a JavaScript library (coming to npm soon) and copy-paste examples for Telegram bots and web servers." },
+  { icon: Bot, title: "Bots & websites", wide: false, desc: "Plain REST + JSON, a JavaScript library on npm (npm install fusioniuapi) and copy-paste examples for Telegram bots and web servers." },
 ];
 
 function Index() {
@@ -428,7 +428,7 @@ function Index() {
             unique-amount QR code; the payment is then confirmed automatically from the
             FamPay email in the seller&apos;s Gmail inbox, with no UTR or screenshot sent
             by the buyer. It includes signed webhooks, a manual UTR check as backup, and
-            a JavaScript library that is coming to npm soon. Every API call needs a free
+            a JavaScript library on npm (npm install fusioniuapi). Every API call needs a free
             API key. Made by{" "}
             <a href="https://mespark.in" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Spark</a>.
           </p>

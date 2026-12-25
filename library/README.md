@@ -22,19 +22,11 @@ is reported as `expired` with `late_payment_detected`, never silently accepted.
 
 ## Install
 
-> **Coming to npm soon.** This package is not published on npm yet, so
-> `npm install fusioniuapi` does not work today. Until it is published, use
-> this folder directly from the
-> [fusioniuapi repository](https://github.com/mespark/fusioniuapi):
-
 ```bash
-git clone https://github.com/mespark/fusioniuapi.git
-cd your-project
-npm install ../fusioniuapi/library
+npm install fusioniuapi
 ```
 
-The import name stays `fusioniuapi`, so no code changes will be needed when
-the npm package goes live.
+Package page: [npmjs.com/package/fusioniuapi](https://www.npmjs.com/package/fusioniuapi)
 
 You also need a free API key from [fusioniuapi.mespark.in](https://fusioniuapi.mespark.in)
 (sign up, then create a key in the dashboard), and a Gmail

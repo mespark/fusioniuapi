@@ -67,7 +67,7 @@ auto-verify system and the manual backup check.
 - **Rate limiting** on public endpoints
 - **Legacy endpoints** — plain QR generation and manual UTR/txn verification
   as a backup path
-- **JavaScript library** with zero dependencies (coming to npm soon, see below)
+- **JavaScript library** with zero dependencies — [`npm install fusioniuapi`](https://www.npmjs.com/package/fusioniuapi)
 - **Free API keys**, dashboard with request activity, open source (MIT)
 
 ## Quick start
@@ -83,15 +83,12 @@ You also need a Gmail
 that receives FamPay payment emails. Use a **dedicated Gmail account** that
 only receives payment emails, and keep the App Password on your server only.
 
-### 2. Use the JavaScript library (coming to npm soon)
+### 2. Use the JavaScript library
 
-The library is **not published on npm yet** — it is coming soon. Until then,
-use it directly from the [`library/`](./library) folder in this repository
-(copy the folder into your project, or install from the local path):
+Install it from npm — [npmjs.com/package/fusioniuapi](https://www.npmjs.com/package/fusioniuapi):
 
 ```bash
-# from a clone of this repository
-npm install ./library
+npm install fusioniuapi
 ```
 
 ```js
@@ -255,11 +252,11 @@ can land in logs; prefer orders, and use a dedicated Gmail inbox.
 ## Library
 
 The JavaScript client lives in [`library/`](./library) — zero dependencies,
-Node 18+, MIT. **It is coming to npm soon and is not published yet**, so
-`npm install fusioniuapi` does not work today. Use the local folder:
+Node 18+, MIT — and is published on npm as
+[`fusioniuapi`](https://www.npmjs.com/package/fusioniuapi):
 
 ```bash
-npm install ./library
+npm install fusioniuapi
 ```
 
 | Function | What it does |

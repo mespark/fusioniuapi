@@ -258,9 +258,8 @@ if (result.status === "success") {
 
               <h3 className="font-bold mt-8 mb-3">Create an order</h3>
               <Endpoint method="POST" path={`${BASE}/api/public/orders`} />
-              <CodeBlock lang="javascript" code={`// JavaScript library — coming to npm soon.
-// Until then, use the library folder from the GitHub repository,
-// or call the REST API directly as shown below.
+              <CodeBlock lang="javascript" code={`// JavaScript library: npm install fusioniuapi
+// https://www.npmjs.com/package/fusioniuapi
 import { FusioniuClient } from "fusioniuapi";
 
 const payments = new FusioniuClient({
